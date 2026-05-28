@@ -1,0 +1,23 @@
+<nav class="navbar">
+  <a class="navbar-brand" routerLink="/">
+    <span class="navbar-logo">⚽</span>
+    <span class="navbar-title">FootMarket</span>
+  </a>
+
+  <ul class="navbar-links">
+    <li>
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        Équipes
+      </a>
+    </li>
+    <li>
+      <a routerLink="/wishlist" routerLinkActive="active" class="wishlist-link">
+        Ma Wishlist
+        <!-- Badge réactif : se met à jour automatiquement via le signal computed() -->
+        @if (wishlistService.count() > 0) {
+          <span class="badge">{{ wishlistService.count() }}</span>
+        }
+      </a>
+    </li>
+  </ul>
+</nav>

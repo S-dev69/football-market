@@ -1,0 +1,124 @@
+<div class="detail-page">
+  <a class="btn-back" routerLink="/">← Retour aux équipes</a>
+
+  @if (isLoading()) {
+    <app-loading-spinner />
+  }
+
+  @if (errorMessage()) {
+    <div class="error-block">
+      <span class="error-icon">⚠️</span>
+      <p class="error-message">{{ errorMessage() }}</p>
+    </div>
+  }
+
+  @if (team() && !isLoading()) {
+    <div class="detail-layout">
+
+      <!-- Colonne gauche : infos principales -->
+      <aside class="detail-sidebar">
+        <img
+          [src]="team()!.crest"
+          [alt]="'Écusson ' + team()!.name"
+          class="detail-crest"
+        />
+        <h1 class="detail-name">{{ team()!.name }}</h1>
+        <p class="detail-tla">{{ team()!.tla }}</p>
+
+        <button
+          class="btn-wishlist"
+          [class.btn-wishlist--active]="wishlistService.isInWishlist(team()!.id)"
+          (click)="onToggleWishlist()"
+        >
+          @if (wishlistService.isInWishlist(team()!.id)) {
+            ♥ Dans la wishlist
+          } @else {
+            ♡ Ajouter à la wishlist
+          }
+        </button>
+
+        <!-- Métadonnées de l'équipe -->
+        <dl class="detail-meta">
+          @if (team()!.area.name) {
+            <dt>Pays</dt>
+            <dd>{{ team()!.area.name }}</dd>
+          }
+          @if (team()!.founded) {
+            <dt>Fondée en</dt>
+            <dd>{{ team()!.founded }}</dd>
+          }
+          @if (team()!.venue) {
+            <dt>Stade</dt>
+            <dd>{{ team()!.venue }}</dd>
+          }
+          @if (team()!.clubColors) {
+            <dt>Couleurs</dt>
+            <dd>{{ team()!.clubColors }}</dd>
+          }
+          @if (team()!.coach.name) {
+            <dt>Entraîneur</dt>
+            <dd>{{ team()!.coach.name }}</dd>
+          }
+        </dl>
+      </aside>
+
+      <!-- Colonne droite : effectif + formulaire note -->
+      <main class="detail-main">
+
+        <!-- Effectif -->
+        @if (team()!.squad && team()!.squad.length > 0) {
+          <section class="squad-section">
+            <h2 class="section-title">Effectif ({{ team()!.squad.length }} joueurs)</h2>
+            <div class="squad-grid">
+              @for (player of team()!.squad; track player.id) {
+                <div class="player-card">
+                  <span class="player-name">{{ player.name }}</span>
+                  <span class="player-pos">{{ player.position ?? 'N/A' }}</span>
+                </div>
+              }
+            </div>
+          </section>
+        }
+
+        <!-- Formulaire réactif : note personnelle -->
+        <section class="note-section">
+          <h2 class="section-title">Note personnelle</h2>
+          <p class="note-hint">Ajoutez une note sur cette équipe (sauvegardée dans votre wishlist).</p>
+
+          <form [formGroup]="noteForm" (ngSubmit)="onSaveNote()" class="note-form" novalidate>
+            <textarea
+              formControlName="note"
+              class="note-textarea"
+              [class.note-textarea--error]="noteControl.invalid && noteControl.touched"
+              placeholder="Ex : À surveiller pour le mercato d'été…"
+              rows="4"
+            ></textarea>
+
+            <!-- Messages d'erreur de validation affichés dynamiquement -->
+            @if (noteControl.invalid && noteControl.touched) {
+              <div class="form-errors">
+                @if (noteControl.errors?.['required']) {
+                  <span>La note est obligatoire.</span>
+                }
+                @if (noteControl.errors?.['minlength']) {
+                  <span>Minimum 3 caractères requis.</span>
+                }
+                @if (noteControl.errors?.['maxlength']) {
+                  <span>Maximum 200 caractères.</span>
+                }
+              </div>
+            }
+
+            <div class="form-footer">
+              <span class="char-count">{{ noteControl.value?.length ?? 0 }} / 200</span>
+              <button type="submit" class="btn-save" [disabled]="noteForm.invalid">
+                @if (noteSaved()) { ✓ Sauvegardé } @else { Sauvegarder }
+              </button>
+            </div>
+          </form>
+        </section>
+
+      </main>
+    </div>
+  }
+</div>

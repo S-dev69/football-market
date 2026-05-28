@@ -1,0 +1,32 @@
+<article class="card" [routerLink]="['/teams', team.id]">
+  <div class="card-crest">
+    <img
+      [src]="team.crest"
+      [alt]="'Écusson ' + team.name"
+      class="crest-img"
+      (error)="crestImg.src = 'assets/placeholder-crest.svg'"
+      #crestImg
+    />
+  </div>
+
+  <div class="card-body">
+    <h3 class="card-name">{{ team.name }}</h3>
+    <p class="card-meta">
+      <span class="card-country">{{ team.area.name }}</span>
+      @if (team.founded) {
+        <span class="card-dot">·</span>
+        <span>Fondé en {{ team.founded }}</span>
+      }
+    </p>
+  </div>
+
+  <!-- Bouton wishlist : émet l'événement vers le parent -->
+  <button
+    class="btn-wishlist"
+    [class.btn-wishlist--active]="wishlistService.isInWishlist(team.id)"
+    (click)="onToggleWishlist($event)"
+    [title]="wishlistService.isInWishlist(team.id) ? 'Retirer de la wishlist' : 'Ajouter à la wishlist'"
+  >
+    {{ wishlistService.isInWishlist(team.id) ? '♥' : '♡' }}
+  </button>
+</article>

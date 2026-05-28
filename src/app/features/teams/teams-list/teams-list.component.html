@@ -1,0 +1,50 @@
+<div class="teams-page">
+  <header class="teams-header">
+    <div>
+      <h1 class="teams-title">Premier League</h1>
+      <p class="teams-subtitle">{{ filteredTeams().length }} équipes disponibles</p>
+    </div>
+
+    <input
+      class="search-input"
+      type="search"
+      placeholder="Rechercher une équipe…"
+      [value]="searchTerm()"
+      (input)="onSearch($event)"
+    />
+  </header>
+
+  <!-- État de chargement -->
+  @if (isLoading()) {
+    <app-loading-spinner />
+  }
+
+  <!-- Message d'erreur avec option de rechargement -->
+  @if (errorMessage()) {
+    <div class="error-block">
+      <span class="error-icon">⚠️</span>
+      <p class="error-message">{{ errorMessage() }}</p>
+      <button class="btn-retry" (click)="loadTeams()">Réessayer</button>
+    </div>
+  }
+
+  <!-- Grille des équipes : chaque carte est un composant enfant -->
+  @if (!isLoading() && !errorMessage()) {
+    @if (filteredTeams().length === 0) {
+      <p class="empty-state">Aucune équipe ne correspond à votre recherche.</p>
+    } @else {
+      <div class="teams-grid">
+        @for (team of filteredTeams(); track team.id) {
+          <!--
+            @Input : on passe l'objet team au composant enfant
+            @Output : on écoute l'événement toggleWishlist remonté par l'enfant
+          -->
+          <app-team-card
+            [team]="team"
+            (toggleWishlist)="onToggleWishlist($event)"
+          />
+        }
+      </div>
+    }
+  }
+</div>
